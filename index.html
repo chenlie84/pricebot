@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceBot — AI价格情报平台</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a3a;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #ff6b6b;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,15,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent2); }
+    nav .badge {
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.3);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 100px 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(0,212,170,0.1);
+      border: 1px solid rgba(0,212,170,0.3);
+      color: var(--accent2);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 20px;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 48px;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      padding: 14px 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-item {
+      background: var(--surface);
+      padding: 32px 40px;
+      text-align: center;
+    }
+    .stat-item .num {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--accent2);
+    }
+    .stat-item .label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* SECTION */
+    section {
+      padding: 80px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 56px;
+    }
+
+    /* HOW IT WORKS */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .step-card:hover { border-color: var(--accent); }
+    .step-num {
+      font-size: 48px;
+      font-weight: 900;
+      color: rgba(108,99,255,0.15);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .step-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .step-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .step-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* LIVE DEMO */
+    .demo-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 60px;
+    }
+    .demo-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .call-simulator {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .call-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(108,99,255,0.08);
+      border-bottom: 1px solid var(--border);
+    }
+    .call-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .call-header span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent2);
+    }
+    .call-header .call-id {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .call-log {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 280px;
+    }
+    .msg {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .msg-avatar.ai { background: rgba(108,99,255,0.2); }
+    .msg-avatar.human { background: rgba(0,212,170,0.15); }
+    .msg-bubble {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 320px;
+    }
+    .msg-bubble.ai { border-color: rgba(108,99,255,0.3); }
+    .msg-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .call-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .call-footer .cost { color: var(--accent2); font-weight: 600; }
+
+    /* DATA TABLE */
+    .data-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .data-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .data-header h4 { font-size: 14px; font-weight: 700; }
+    .data-header .live-tag {
+      background: rgba(255,107,107,0.15);
+      border: 1px solid rgba(255,107,107,0.3);
+      color: var(--accent3);
+      padding: 3px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(42,42,58,0.5);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(108,99,255,0.04); }
+    .price-high { color: var(--accent3); font-weight: 700; }
+    .price-low { color: var(--accent2); font-weight: 700; }
+    .price-mid { color: var(--text); font-weight: 600; }
+    .city-tag {
+      background: rgba(108,99,255,0.1);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* BUSINESS MODEL */
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .biz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .biz-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .biz-card .icon { font-size: 32px; margin-bottom: 16px; }
+    .biz-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .biz-card p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .biz-card .arr {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent2);
+    }
+    .biz-card .arr-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* MARKET */
+    .market-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .market-chart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .bar-label { font-size: 13px; color: var(--muted); width: 80px; flex-shrink: 0; }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .bar-value { font-size: 13px; font-weight: 700; color: var(--accent2); width: 60px; text-align: right; }
+
+    /* TRACTION */
+    .traction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .traction-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .traction-card .metric {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .traction-card .metric-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .traction-card .metric-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 100px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      bottom: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+    }
+    .cta-section p {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+    .cta-cards {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 48px;
+    }
+    .cta-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 36px;
+      text-align: left;
+      min-width: 240px;
+    }
+    .cta-card h4 { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .cta-card .val { font-size: 28px; font-weight: 800; color: var(--text); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* TYPING ANIMATION */
+    .typing::after {
+      content: '|';
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .hero { padding: 60px 24px; }
+      .hero h1 { font-size: 40px; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      section { padding: 60px 24px; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .demo-grid { grid-template-columns: 1fr; }
+      .biz-grid { grid-template-columns: 1fr; }
+      .market-grid { grid-template-columns: 1fr; }
+      .traction-grid { grid-template-columns: 1fr; }
+      .demo-section { padding: 60px 24px; }
+      .cta-section { padding: 60px 24px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Price<span>Bot</span></div>
+  <div class="badge">Seed Round · $500K</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">🤖 AI Voice Agent · 市场情报基础设施</div>
+  <h1>让 AI 打电话<br/>采集<em>任何市场</em>的真实价格</h1>
+  <p>每天数万次 AI 语音通话，实时构建竞品价格数据库。成本降低 99%，覆盖传统调研无法触达的长尾市场。</p>
+  <div class="hero-cta">
+    <button class="btn-primary">查看 Live Demo</button>
+    <button class="btn-secondary">下载 Pitch Deck →</button>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="num">3,000+</div>
+    <div class="label">单次任务通话量</div>
+  </div>
+  <div class="stat-item">
+    <div class="num">$0.06</div>
+    <div class="label">每条数据成本</div>
+  </div>
+  <div class="stat-item">
+    <div class="num">97%</div>
+    <div class="label">AI 不被识破率</div>
+  </div>
+  <div class="stat-item">
+    <div class="num">48h</div>
+    <div class="label">全国数据采集周期</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section>
+  <div class="section-tag">工作原理</div>
+  <div class="section-title">4 步完成全国价格扫描</div>
+  <div class="section-sub">从目标定义到数据交付，完全自动化。无需人工介入。</div>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">🎯</div>
+      <h3>定义采集目标</h3>
+      <p>输入行业、地区、问题模板。系统自动抓取目标商家电话号码列表。</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">🤖</div>
+      <h3>AI Agent 批量外呼</h3>
+      <p>自然语音拨打电话，拟人化对话，智能处理各种回应场景，97% 不被识破。</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">🧠</div>
+      <h3>实时信息提取</h3>
+      <p>LLM 实时解析对话，提取结构化数据，自动过滤无效回应和异常值。</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">📊</div>
+      <h3>数据交付</h3>
+      <p>API / Dashboard / 定期报告三种形式，实时推送给客户的数据系统。</p>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<div class="demo-section">
+  <div class="demo-inner">
+    <div class="section-tag">Live Demo</div>
+    <div class="section-title">实时通话 · 实时数据</div>
+    <div class="section-sub" style="margin-bottom: 40px;">以下是正在进行的奶茶价格采集任务实时状态</div>
+    <div class="demo-grid">
+      <!-- Call Simulator -->
+      <div class="call-simulator">
+        <div class="call-header">
+          <div class="call-dot"></div>
+          <span>通话进行中</span>
+          <div class="call-id">Call #2847 · 上海浦东新区</div>
+        </div>
+        <div class="call-log">
+          <div class="msg">
+            <div class="msg-avatar ai">🤖</div>
+            <div>
+              <div class="msg-bubble ai">您好！请问你们的珍珠奶茶中杯现在是多少钱？</div>
+              <div class="msg-time">14:23:07</div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="msg-avatar human">👤</div>
+            <div>
+              <div class="msg-bubble">珍珠奶茶啊，中杯是 22 块。</div>
+              <div class="msg-time">14:23:11</div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="msg-avatar ai">🤖</div>
+            <div>
+              <div class="msg-bubble ai">好的，谢谢您！</div>
+              <div class="msg-time">14:23:13</div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="msg-avatar human">👤</div>
+            <div>
+              <div class="msg-bubble">不客气～有什么需要欢迎来店里。</div>
+              <div class="msg-time">14:23:15</div>
+            </div>
+          </div>
+        </div>
+        <div class="call-footer">
+          <span>通话时长：00:08</span>
+          <span>已采集：847 条</span>
+          <span class="cost">本次成本：¥0.04</span>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="data-panel">
+        <div class="data-header">
+          <h4>珍珠奶茶·中杯 实时价格指数</h4>
+          <div class="live-tag">● LIVE</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>城市</th>
+              <th>均价</th>
+              <th>最低</th>
+              <th>最高</th>
+              <th>样本</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="city-tag">上海</span></td>
+              <td class="price-high">¥24.3</td>
+              <td>¥18</td>
+              <td>¥38</td>
+              <td>847</td>
+            </tr>
+            <tr>
+              <td><span class="city-tag">北京</span></td>
+              <td class="price-high">¥22.8</td>
+              <td>¥16</td>
+              <td>¥35</td>
+              <td>763</td>
+            </tr>
+            <tr>
+              <td><span class="city-tag">深圳</span></td>
+              <td class="price-mid">¥21.5</td>
+              <td>¥15</td>
+              <td>¥32</td>
+              <td>692</td>
+            </tr>
+            <tr>
+              <td><span class="city-tag">成都</span></td>
+              <td class="price-low">¥15.2</td>
+              <td>¥10</td>
+              <td>¥26</td>
+              <td>581</td>
+            </tr>
+            <tr>
+              <td><span class="city-tag">武汉</span></td>
+              <td class="price-low">¥13.8</td>
+              <td>¥9</td>
+              <td>¥24</td>
+              <td>504</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS MODEL -->
+<section>
+  <div class="section-tag">商业模式</div>
+  <div class="section-title">三条收入线，ARR 可预期</div>
+  <div class="section-sub">从项目制到订阅制，逐步建立高毛利的数据护城河。</div>
+  <div class="biz-grid">
+    <div class="biz-card">
+      <div class="icon">📦</div>
+      <h3>数据订阅</h3>
+      <p>品牌方、投资机构、研究机构按月/年订阅特定行业价格数据库。数据越积累价值越高。</p>
+      <div class="arr">¥5K–50K/月</div>
+      <div class="arr-label">per 客户 · 高毛利</div>
+    </div>
+    <div class="biz-card">
+      <div class="icon">🔧</div>
+      <h3>SaaS 工具</h3>
+      <p>企业自助配置采集任务，自定义问题脚本、目标地区、更新频率。按通话量计费。</p>
+      <div class="arr">¥0.1–0.5/通</div>
+      <div class="arr-label">按量付费 · 规模效应</div>
+    </div>
+    <div class="biz-card">
+      <div class="icon">📑</div>
+      <h3>行业报告</h3>
+      <p>季度发布各行业价格白皮书，媒体独家授权 + 企业定制报告，单份售价可达数万元。</p>
+      <div class="arr">¥2W–20W/份</div>
+      <div class="arr-label">高单价 · 品牌建立</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET SIZE -->
+<section style="padding-top: 0;">
+  <div class="section-tag">市场规模</div>
+  <div class="section-title">千亿市场，传统方式无法满足</div>
+  <div class="section-sub">中国市场调研行业规模超 500 亿，但价格数据采集领域至今没有系统性解决方案。</div>
+  <div class="market-grid">
+    <div>
+      <p style="color: var(--muted); margin-bottom: 32px; font-size: 15px;">传统神秘顾客调研：单条数据成本 ¥50~200，周期 2~4 周，覆盖率极低。PriceBot 将成本压到 ¥0.1 以下，48 小时内全国覆盖。</p>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;">
+          <div style="font-size: 13px; color: var(--muted);">目标客户 TAM</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--text); margin-top: 4px;">¥500 亿+</div>
+          <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">中国市场调研行业年规模</div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;">
+          <div style="font-size: 13px; color: var(--muted);">切入市场 SAM</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--accent2); margin-top: 4px;">¥80 亿</div>
+          <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">价格情报 · 竞品监控细分市场</div>
+        </div>
+      </div>
+    </div>
+    <div class="market-chart">
+      <h4 style="font-size: 14px; margin-bottom: 24px; color: var(--muted);">目标行业覆盖（优先级排序）</h4>
+      <div class="bar-row">
+        <div class="bar-label">餐饮连锁</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 92%"></div></div>
+        <div class="bar-value">¥18亿</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">新茶饮</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 78%"></div></div>
+        <div class="bar-value">¥15亿</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">医美体检</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 65%"></div></div>
+        <div class="bar-value">¥12亿</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">装修建材</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 55%"></div></div>
+        <div class="bar-value">¥10亿</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">汽车后市场</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 40%"></div></div>
+        <div class="bar-value">¥8亿</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">其他</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 25%"></div></div>
+        <div class="bar-value">¥17亿</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACTION -->
+<section style="padding-top: 0;">
+  <div class="section-tag">当前进展</div>
+  <div class="section-title">从 0 到 POC，已验证核心假设</div>
+  <div class="section-sub">参考全球首个 AI 语音价格采集项目（Rachel/Guinndex），复刻并本土化落地。</div>
+  <div class="traction-grid">
+    <div class="traction-card">
+      <div class="metric">3,000+</div>
+      <div class="metric-label">POC 阶段通话量</div>
+      <div class="metric-desc">单次任务覆盖 3000 家目标商家，48 小时内完成全国一线城市采集</div>
+    </div>
+    <div class="traction-card">
+      <div class="metric">97%</div>
+      <div class="metric-label">有效数据率</div>
+      <div class="metric-desc">AI 对话自然度达到 97% 不被识破，有效回答率超行业人工调研水平</div>
+    </div>
+    <div class="traction-card">
+      <div class="metric">¥0.06</div>
+      <div class="metric-label">单条数据成本</div>
+      <div class="metric-desc">较传统神秘顾客调研（¥50~200/条）成本降低 99%，毛利率预期超 80%</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>现在是进入的最佳时机</h2>
+  <p>AI 语音技术刚刚成熟，市场空白尚未被占据。<br/>我们需要的不是资金，是快速规模化的合作伙伴。</p>
+  <div class="hero-cta">
+    <button class="btn-primary">预约 Demo 会议</button>
+    <button class="btn-secondary">联系创始人</button>
+  </div>
+  <div class="cta-cards">
+    <div class="cta-card">
+      <h4>融资轮次</h4>
+      <div class="val">Seed</div>
+    </div>
+    <div class="cta-card">
+      <h4>目标融资额</h4>
+      <div class="val">$500K</div>
+    </div>
+    <div class="cta-card">
+      <h4>用途</h4>
+      <div class="val">技术 + 销售</div>
+    </div>
+    <div class="cta-card">
+      <h4>预期 ARR（12mo）</h4>
+      <div class="val">¥300W+</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Price<span>Bot</span></div>
+  <div>AI 价格情报基础设施 · 2026</div>
+  <div>hello@pricebot.ai</div>
+</footer>
+
+</body>
+</html>
